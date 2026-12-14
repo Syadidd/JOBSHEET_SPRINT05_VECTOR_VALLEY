@@ -60,16 +60,33 @@ pub fn gram_schmidt_3d(v1: Vec3, v2: Vec3, v3: Vec3) -> Option<[Vec3; 3]> {
 /// PROGRAM 11 (Minggu 13): Transformasi linear pada vektor, T(v) = A v.
 ///
 /// `col0` dan `col1` adalah kolom pertama dan kedua dari A.
-pub fn apply_linear_transform(_col0: [f64; 2], _col1: [f64; 2], _v: [f64; 2]) -> [f64; 2] {
-    todo!("Hitung col0 * v[0] + col1 * v[1].")
+pub fn apply_linear_transform(col0: [f64; 2], col1: [f64; 2], v: [f64; 2]) -> [f64; 2] {
+    // A v = v[0] * (kolom pertama) + v[1] * (kolom kedua).
+    [
+        col0[0] * v[0] + col1[0] * v[1],
+        col0[1] * v[0] + col1[1] * v[1],
+    ]
+}
+
+fn multiply_2x2(x: Mat2, y: Mat2) -> Mat2 {
+    let mut out = [[0.0; 2]; 2];
+    for i in 0..2 {
+        for j in 0..2 {
+            for k in 0..2 {
+                out[i][j] += x[i][k] * y[k][j];
+            }
+        }
+    }
+    out
 }
 
 /// Transformasi linear pada ruang matriks 2 x 2, T(M) = A M B.
 ///
 /// `a`, `m`, `b` disimpan baris per baris: `a[0]` adalah baris pertama A.
 /// Perkalian dari kiri (A) dan dari kanan (B) keduanya diterapkan.
-pub fn apply_matrix_operator(_a: Mat2, _m: Mat2, _b: Mat2) -> Mat2 {
-    todo!("Hitung (A * M) * B.")
+pub fn apply_matrix_operator(a: Mat2, m: Mat2, b: Mat2) -> Mat2 {
+    // T(M) = A M B: urutan perkalian penting, A di kiri dan B di kanan.
+    multiply_2x2(multiply_2x2(a, m), b)
 }
 
 /// MINGGU 14: Nilai eigen matriks 2 x 2 dari persamaan karakteristik.

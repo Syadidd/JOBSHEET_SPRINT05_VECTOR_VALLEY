@@ -261,3 +261,49 @@ fn gram_schmidt_3d_panel_l1_crystals_match_hand_calculation() {
         assert!((0..3).all(|k| close(got[k], want[k])), "{got:?} != {want:?}");
     }
 }
+
+#[test]
+fn linear_transform_is_homogeneous_and_maps_unit_vectors_to_columns() {
+    let (c0, c1) = ([3.0, -2.0], [4.0, 1.0]);
+    // T(e1) = kolom pertama dan T(e2) = kolom kedua.
+    let e1 = apply_linear_transform(c0, c1, [1.0, 0.0]);
+    let e2 = apply_linear_transform(c0, c1, [0.0, 1.0]);
+    assert!(close(e1[0], 3.0) && close(e1[1], -2.0), "{e1:?}");
+    assert!(close(e2[0], 4.0) && close(e2[1], 1.0), "{e2:?}");
+    // T(k v) = k T(v), dan T(0) = 0.
+    let v = [2.0, -3.0];
+    let tv = apply_linear_transform(c0, c1, v);
+    let tkv = apply_linear_transform(c0, c1, [-2.5 * v[0], -2.5 * v[1]]);
+    assert!(close(tkv[0], -2.5 * tv[0]) && close(tkv[1], -2.5 * tv[1]));
+    assert_eq!(apply_linear_transform(c0, c1, [0.0, 0.0]), [0.0, 0.0]);
+}
+
+#[test]
+fn matrix_operator_is_linear_and_identity_sides_do_nothing() {
+    let identity = [[1.0, 0.0], [0.0, 1.0]];
+    let a = [[2.0, 1.0], [0.0, 3.0]];
+    let b = [[0.0, 1.0], [-1.0, 4.0]];
+    let m1 = [[1.0, 2.0], [3.0, 4.0]];
+    let m2 = [[-2.0, 0.5], [1.0, 0.0]];
+    // A = B = I mengembalikan M.
+    let same = apply_matrix_operator(identity, m1, identity);
+    for (got, want) in same.into_iter().flatten().zip(m1.into_iter().flatten()) {
+        assert!(close(got, want), "{same:?}");
+    }
+    // T(M1 + M2) = T(M1) + T(M2).
+    let sum = [
+        [m1[0][0] + m2[0][0], m1[0][1] + m2[0][1]],
+        [m1[1][0] + m2[1][0], m1[1][1] + m2[1][1]],
+    ];
+    let left = apply_matrix_operator(a, sum, b);
+    let t1 = apply_matrix_operator(a, m1, b);
+    let t2 = apply_matrix_operator(a, m2, b);
+    for i in 0..2 {
+        for j in 0..2 {
+            assert!(close(left[i][j], t1[i][j] + t2[i][j]), "{left:?}");
+        }
+    }
+    // Perkalian tidak komutatif: menukar A dan B mengubah hasilnya.
+    let swapped = apply_matrix_operator(b, m1, a);
+    assert!((0..2).any(|i| (0..2).any(|j| !close(swapped[i][j], t1[i][j]))));
+}
