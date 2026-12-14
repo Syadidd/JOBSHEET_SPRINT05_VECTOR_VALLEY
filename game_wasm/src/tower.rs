@@ -14,12 +14,32 @@ pub type Vec3 = [f64; 3];
 /// Sampel yang bukan anggota diabaikan. Skalar `NaN` atau ±∞ membuat hasil `false`.
 /// Hasil `true` hanya berlaku untuk sampel yang diperiksa.
 pub fn is_subspace_under_samples(
-    _in_set: impl Fn(Vec3) -> bool,
-    _samples: &[Vec3],
-    _scalars: &[f64],
+    in_set: impl Fn(Vec3) -> bool,
+    samples: &[Vec3],
+    scalars: &[f64],
 ) -> bool {
-    todo!("Periksa vektor nol, kemudian penjumlahan dan perkalian skalar pada setiap sampel anggota.")
+    if scalars.iter().any(|k| !k.is_finite()) {
+        return false;
+    }
+    if !in_set([0.0, 0.0, 0.0]) {
+        return false;
+    }
+    let members: Vec<Vec3> = samples.iter().copied().filter(|&u| in_set(u)).collect();
+    for &u in &members {
+        for &v in &members {
+            if !in_set([u[0] + v[0], u[1] + v[1], u[2] + v[2]]) {
+                return false;
+            }
+        }
+        for &k in scalars {
+            if !in_set([k * u[0], k * u[1], k * u[2]]) {
+                return false;
+            }
+        }
+    }
+    true
 }
+
 
 /// PROGRAM 10 (Minggu 12): Ortogonalisasi dan normalisasi Gram-Schmidt di R^3.
 ///
@@ -155,8 +175,23 @@ pub fn eigenspace_basis_2x2(a: Mat2, lambda: f64) -> Option<[f64; 2]> {
 /// Di atas ambang norma tersebut, toleransi residu bersifat relatif terhadap
 /// skala vektor. Kembalikan `false` jika ada masukan yang tidak berhingga
 /// atau jika `tol < 0`.
-pub fn verify_eigenvector(_a: Mat2, _lambda: f64, _v: [f64; 2], _tol: f64) -> bool {
-    todo!("Periksa ||A v - lambda v|| relatif terhadap ||v||.")
+pub fn verify_eigenvector(a: Mat2, lambda: f64, v: [f64; 2], tol: f64) -> bool {
+    let finite = a.iter().flatten().all(|x| x.is_finite())
+        && lambda.is_finite()
+        && v.iter().all(|x| x.is_finite())
+        && tol.is_finite();
+    if !finite || tol < 0.0 {
+        return false;
+    }
+    if v[0].hypot(v[1]) <= EPS {
+        return false;
+    }
+    let s = v[0].abs().max(v[1].abs());
+    let u = [v[0] / s, v[1] / s];
+    let r0 = a[0][0] * u[0] + a[0][1] * u[1] - lambda * u[0];
+    let r1 = a[1][0] * u[0] + a[1][1] * u[1] - lambda * u[1];
+    let residual = r0.hypot(r1);
+    residual.is_finite() && residual <= tol * u[0].hypot(u[1])
 }
 
 #[cfg(test)]

@@ -306,4 +306,35 @@ fn matrix_operator_is_linear_and_identity_sides_do_nothing() {
     // Perkalian tidak komutatif: menukar A dan B mengubah hasilnya.
     let swapped = apply_matrix_operator(b, m1, a);
     assert!((0..2).any(|i| (0..2).any(|j| !close(swapped[i][j], t1[i][j]))));
+
+    #[test]
+    fn p2_subspace_floor1_zones_plane_shifted_plane_and_lattice() {
+        let samples = [[1.0, 2.0, 0.0], [0.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 2.0, 1.0]];
+        let scalars = [-2.0, 0.5];
+        // zone a: plane z = 0 -> subspace
+        assert!(is_subspace_under_samples(|v: Vec3| close(v[2], 0.0), &samples, &scalars));
+        // zone b: plane x + y + z = 2 does not contain the zero vector
+        assert!(!is_subspace_under_samples(
+            |v: Vec3| close(v[0] + v[1] + v[2], 2.0),
+            &samples,
+            &scalars
+        ));
+        // zone c: integer lattice is not closed under the scalar 0.5
+        assert!(!is_subspace_under_samples(
+            |v: Vec3| v.iter().all(|x| close(*x, x.round())),
+            &samples,
+            &scalars
+        ));
+    }
+
+    #[test]
+    fn p2_verify_eigenvector_panel_shield_pairs() {
+        // SHIELD = [[4,1],[2,3]] has eigenpairs (2, (1,-2)) and (5, (1,1))
+        let a = [[4.0, 1.0], [2.0, 3.0]];
+        assert!(verify_eigenvector(a, 2.0, [1.0, -2.0], EPS));
+        assert!(verify_eigenvector(a, 5.0, [1.0, 1.0], EPS));
+        assert!(verify_eigenvector(a, 5.0, [-3.0, -3.0], EPS)); 
+        assert!(!verify_eigenvector(a, 5.0, [1.0, -2.0], EPS)); 
+        assert!(!verify_eigenvector(a, 2.0, [0.0, 0.0], EPS)); 
+    }
 }
