@@ -236,3 +236,9 @@ fn verify_eigenvector_rejects_invalid_inputs() {
         EPS
     ));
 }
+
+#[test]
+fn eigenvalues_2x2_panel_l3_shield_is_exactly_two_and_five() {
+    // lib.rs membandingkan pasangan nilai eigen dengan ==, jadi hasilnya harus tepat.
+    assert_eq!(eigenvalues_2x2([[4.0, 1.0], [2.0, 3.0]]), Some((2.0, 5.0)));
+}
