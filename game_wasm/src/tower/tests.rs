@@ -253,3 +253,11 @@ fn eigenspace_basis_2x2_panel_l3_shield_is_parallel_to_hand_result() {
         assert!(close(v[0].hypot(v[1]), 1.0), "{v:?}");
     }
 }
+
+#[test]
+fn gram_schmidt_3d_panel_l1_crystals_match_hand_calculation() {
+    let [e1, e2, e3] = gram_schmidt_3d([3.0, 4.0, 0.0], [7.0, 1.0, 0.0], [10.0, 1.0, 5.0]).unwrap();
+    for (got, want) in [(e1, [0.6, 0.8, 0.0]), (e2, [0.8, -0.6, 0.0]), (e3, [0.0, 0.0, 1.0])] {
+        assert!((0..3).all(|k| close(got[k], want[k])), "{got:?} != {want:?}");
+    }
+}
