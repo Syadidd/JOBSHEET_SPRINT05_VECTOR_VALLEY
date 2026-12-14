@@ -78,8 +78,33 @@ pub fn eigenvalues_2x2(a: Mat2) -> Option<(f64, f64)> {
 ///
 /// Kembalikan `None` jika `lambda` bukan nilai eigen dari A.
 /// Kelipatan skalar tak nol dari vektor eigen juga merupakan jawaban yang benar.
-pub fn eigenspace_basis_2x2(_a: Mat2, _lambda: f64) -> Option<[f64; 2]> {
-    todo!("Bentuk A - lambda I, lalu cari satu penyelesaian tak nol.")
+pub fn eigenspace_basis_2x2(a: Mat2, lambda: f64) -> Option<[f64; 2]> {
+    if !lambda.is_finite() || !a.iter().flatten().all(|x| x.is_finite()) {
+        return None;
+    }
+
+    // B = A - lambda I = [[p, q], [r, s]]
+    let (p, q, r, s) = (a[0][0] - lambda, a[0][1], a[1][0], a[1][1] - lambda);
+    // Vektor (-q, p) tegak lurus baris 1 dan (-s, r) tegak lurus baris 2,
+    // sehingga masing-masing menyelesaikan satu persamaan. Pilih yang lebih panjang
+    // agar pembagian saat normalisasi stabil.
+    let (c1, c2) = ([-q, p], [-s, r]);
+    let (n1, n2) = (q.hypot(p), s.hypot(r));
+    let (c, n) = if n1 >= n2 { (c1, n1) } else { (c2, n2) };
+    if !n.is_finite() {
+        return None;
+    }
+    if n <= EPS {
+        return Some([1.0, 0.0]); // A - lambda I = 0: seluruh R^2 adalah ruang eigen
+    }
+    let x = [c[0] / n, c[1] / n];
+    // Jika lambda bukan nilai eigen, B tak singular dan persamaan lainnya tidak terpenuhi.
+    let scale = a.iter().flatten().fold(lambda.abs().max(1.0), |m, v| m.max(v.abs()));
+    let residual = (p * x[0] + q * x[1]).hypot(r * x[0] + s * x[1]);
+    if residual > EPS * scale {
+        return None;
+    }
+    Some(x)
 }
 
 /// MINGGU 14: Periksa apakah `v` bukan nol adalah vektor eigen untuk `lambda`.

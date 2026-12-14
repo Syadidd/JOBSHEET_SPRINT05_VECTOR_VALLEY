@@ -242,3 +242,14 @@ fn eigenvalues_2x2_panel_l3_shield_is_exactly_two_and_five() {
     // lib.rs membandingkan pasangan nilai eigen dengan ==, jadi hasilnya harus tepat.
     assert_eq!(eigenvalues_2x2([[4.0, 1.0], [2.0, 3.0]]), Some((2.0, 5.0)));
 }
+
+#[test]
+fn eigenspace_basis_2x2_panel_l3_shield_is_parallel_to_hand_result() {
+    let a = [[4.0, 1.0], [2.0, 3.0]];
+    for (lambda, hand) in [(2.0, [1.0, -2.0]), (5.0, [1.0, 1.0])] {
+        let v = eigenspace_basis_2x2(a, lambda).unwrap();
+        // Dua vektor 2D sejajar jika "silang"-nya nol.
+        assert!(close(v[0] * hand[1] - v[1] * hand[0], 0.0), "{v:?}");
+        assert!(close(v[0].hypot(v[1]), 1.0), "{v:?}");
+    }
+}
